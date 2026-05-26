@@ -29,7 +29,7 @@ apiClient.interceptors.response.use(
         );
         useAuthStore.getState().setAccessToken(data.accessToken);
         return apiClient(originalRequest);
-      } catch (err) {
+      } catch {
         useAuthStore.getState().logout();
         return Promise.reject(error);
       }
