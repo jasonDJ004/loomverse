@@ -4,6 +4,7 @@ import heroImg from './assets/hero_new.png';
 import product1 from './assets/product1.png';
 import product2 from './assets/product2.png';
 import Auth from './Auth';
+import AdminPanel from './AdminPanel';
 
 const shopProducts = Array.from({ length: 20 }, (_, i) => ({
   id: i + 1,
@@ -36,6 +37,7 @@ function App() {
 
       <main className="flex-1 flex flex-col">
         <Routes>
+          <Route path="/admin" element={<AdminPanel />} />
           <Route path="/login" element={<Auth isLoginDefault={true} />} />
           <Route path="/register" element={<Auth isLoginDefault={false} />} />
           <Route path="/" element={
