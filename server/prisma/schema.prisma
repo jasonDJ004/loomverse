@@ -8,7 +8,11 @@ datasource db {
 
 enum Role {
   USER
+  SUPPORT
+  MODERATOR
+  MANAGER
   ADMIN
+  SUPER_ADMIN
 }
 
 enum OrderStatus {
@@ -26,24 +30,26 @@ enum PaymentStatus {
 }
 
 model User {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  password  String
-  name      String
-  role      Role     @default(USER)
-  avatar    String?
-  isVerified Boolean @default(false)
-  deletedAt DateTime?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id         String    @id @default(uuid())
+  email      String    @unique
+  password   String
+  name       String
+  role       Role      @default(USER)
+  avatar     String?
+  isVerified Boolean   @default(false)
+  deletedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
 
-  sessions  Session[]
-  addresses Address[]
-  orders    Order[]
-  wishlist  Wishlist[]
-  cart      Cart?
-  reviews   Review[]
+  sessions      Session[]
+  addresses     Address[]
+  orders        Order[]
+  wishlist      Wishlist[]
+  cart          Cart?
+  reviews       Review[]
   notifications Notification[]
+  securityLogs  SecurityLog[]
+  blogs         Blog[]
 }
 
 model Session {
@@ -68,26 +74,26 @@ model Category {
 }
 
 model Product {
-  id          String   @id @default(uuid())
+  id          String    @id @default(uuid())
   name        String
-  slug        String   @unique
+  slug        String    @unique
   description String
   price       Float
-  stock       Int      @default(0)
+  stock       Int       @default(0)
   origin      String?
   fabricType  String?
   color       String?
   categoryId  String
-  category    Category @relation(fields: [categoryId], references: [id])
+  category    Category  @relation(fields: [categoryId], references: [id])
   deletedAt   DateTime?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
-  images      ProductImage[]
-  reviews     Review[]
-  cartItems   CartItem[]
-  orderItems  OrderItem[]
-  wishlists   Wishlist[]
+  images     ProductImage[]
+  reviews    Review[]
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+  wishlists  Wishlist[]
 }
 
 model ProductImage {
@@ -134,19 +140,19 @@ model CartItem {
 }
 
 model Order {
-  id            String      @id @default(uuid())
-  userId        String
-  user          User        @relation(fields: [userId], references: [id])
-  addressId     String
-  address       Address     @relation(fields: [addressId], references: [id])
-  totalAmount   Float
-  status        OrderStatus @default(PROCESSING)
-  items         OrderItem[]
-  payment       Payment?
-  couponId      String?
-  coupon        Coupon?     @relation(fields: [couponId], references: [id])
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
+  id          String      @id @default(uuid())
+  userId      String
+  user        User        @relation(fields: [userId], references: [id])
+  addressId   String
+  address     Address     @relation(fields: [addressId], references: [id])
+  totalAmount Float
+  status      OrderStatus @default(PROCESSING)
+  items       OrderItem[]
+  payment     Payment?
+  couponId    String?
+  coupon      Coupon?     @relation(fields: [couponId], references: [id])
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
 }
 
 model OrderItem {
@@ -162,15 +168,15 @@ model OrderItem {
 }
 
 model Payment {
-  id              String        @id @default(uuid())
-  orderId         String        @unique
-  order           Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  razorpayOrderId String?       @unique
-  razorpayPaymentId String?     @unique
-  amount          Float
-  status          PaymentStatus @default(PENDING)
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  id                String        @id @default(uuid())
+  orderId           String        @unique
+  order             Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  razorpayOrderId   String?       @unique
+  razorpayPaymentId String?       @unique
+  amount            Float
+  status            PaymentStatus @default(PENDING)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
 }
 
 model Wishlist {
@@ -187,7 +193,7 @@ model Wishlist {
 model Coupon {
   id            String   @id @default(uuid())
   code          String   @unique
-  discountType  String   // 'PERCENTAGE' or 'FLAT'
+  discountType  String // 'PERCENTAGE' or 'FLAT'
   discountValue Float
   expiryDate    DateTime
   usageLimit    Int?
@@ -228,4 +234,56 @@ model Notification {
   message   String
   isRead    Boolean  @default(false)
   createdAt DateTime @default(now())
+}
+
+model SecurityLog {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action    String
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+}
+
+model IPRestriction {
+  id        String   @id @default(uuid())
+  ipAddress String   @unique
+  reason    String?
+  isBlocked Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Page {
+  id          String   @id @default(uuid())
+  title       String
+  slug        String   @unique
+  content     String
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Blog {
+  id          String   @id @default(uuid())
+  title       String
+  slug        String   @unique
+  content     String
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id])
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Announcement {
+  id        String    @id @default(uuid())
+  title     String
+  message   String
+  type      String // 'INFO', 'WARNING', 'PROMO'
+  isActive  Boolean   @default(true)
+  expiresAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 }
